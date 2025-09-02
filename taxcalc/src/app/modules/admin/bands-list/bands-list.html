@@ -1,0 +1,64 @@
+<div class="wrap">
+    <header class="head">
+      <h1>Tax Bands</h1>
+      <div class="actions">
+        <button mat-stroked-button color="primary" (click)="validateSet()">Validate Set</button>
+        <button mat-flat-button color="primary" (click)="newBand()">Replace Band</button>
+      </div>
+    </header>
+
+    <table mat-table [dataSource]="bands()" class="mat-elevation-z1 full" *ngIf="bands().length; else empty">
+      <!-- Order -->
+      <ng-container matColumnDef="order">
+        <th mat-header-cell *matHeaderCellDef>#</th>
+        <td mat-cell *matCellDef="let row; let i = index">{{ i + 1 }}</td>
+      </ng-container>
+
+      <!-- Name -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>Name</th>
+        <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+      </ng-container>
+
+      <!-- Lower -->
+      <ng-container matColumnDef="lower">
+        <th mat-header-cell *matHeaderCellDef>Lower (£)</th>
+        <td mat-cell *matCellDef="let row">{{ row.lowerLimit | number:'1.0-0' }}</td>
+      </ng-container>
+
+      <!-- Upper -->
+      <ng-container matColumnDef="upper">
+        <th mat-header-cell *matHeaderCellDef>Upper (£)</th>
+        <td mat-cell *matCellDef="let row">
+          <span *ngIf="row.upperLimit!=null; else open">£{{ row.upperLimit | number:'1.0-0' }}</span>
+          <ng-template #open>— <span class="muted" matTooltip="Open-ended (∞)">∞</span></ng-template>
+        </td>
+      </ng-container>
+
+      <!-- Rate -->
+      <ng-container matColumnDef="rate">
+        <th mat-header-cell *matHeaderCellDef>Rate (%)</th>
+        <td mat-cell *matCellDef="let row">{{ row.ratePercent }}</td>
+      </ng-container>
+
+      <!-- Active -->
+      <ng-container matColumnDef="active">
+        <th mat-header-cell *matHeaderCellDef>Active</th>
+        <td mat-cell *matCellDef="let row">
+          <span [class.badge]="true" [class.on]="row.isActive" [class.off]="!row.isActive">
+            {{ row.isActive ? 'Yes' : 'No' }}
+          </span>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="cols"></tr>
+      <tr mat-row *matRowDef="let row; columns: cols;"></tr>
+    </table>
+
+    <ng-template #empty>
+      <div class="empty">
+        <p>No bands found.</p>
+        <button mat-flat-button color="primary" (click)="newBand()">Create the first band</button>
+      </div>
+    </ng-template>
+  </div>

@@ -1,0 +1,89 @@
+<div class="wrap">
+    <header class="header">
+      <h1>Results</h1>
+      <div class="actions">
+        <a mat-stroked-button color="primary" routerLink="/">Back to Calculator</a>
+        <button mat-flat-button color="primary" (click)="exportCsv()" [disabled]="!result()">Export CSV</button>
+      </div>
+    </header>
+
+    <!-- Empty state -->
+    <section *ngIf="!result()" class="empty">
+      <p>No calculation found. Please enter a salary on the calculator page.</p>
+      <a mat-flat-button color="primary" routerLink="/">Go to Calculator</a>
+    </section>
+
+    <section *ngIf="!!result()" class="grid">
+      <mat-card class="tile">
+        <div class="label">Gross Annual</div>
+        <div class="value">{{ result()!.grossAnnual | currency:'GBP':'symbol':'1.2-2' }}</div>
+      </mat-card>
+      <mat-card class="tile">
+        <div class="label">Gross Monthly</div>
+        <div class="value">{{ result()!.grossMonthly | currency:'GBP':'symbol':'1.2-2' }}</div>
+      </mat-card>
+      <mat-card class="tile">
+        <div class="label">Net Annual</div>
+        <div class="value">{{ result()!.netAnnual | currency:'GBP':'symbol':'1.2-2' }}</div>
+      </mat-card>
+      <mat-card class="tile">
+        <div class="label">Net Monthly</div>
+        <div class="value">{{ result()!.netMonthly | currency:'GBP':'symbol':'1.2-2' }}</div>
+      </mat-card>
+      <mat-card class="tile">
+        <div class="label">Annual Tax</div>
+        <div class="value">{{ result()!.annualTax | currency:'GBP':'symbol':'1.2-2' }}</div>
+      </mat-card>
+      <mat-card class="tile">
+        <div class="label">Monthly Tax</div>
+        <div class="value">{{ result()!.monthlyTax | currency:'GBP':'symbol':'1.2-2' }}</div>
+      </mat-card>
+    </section>
+
+    <mat-divider *ngIf="result()" class="divider"></mat-divider>
+
+    <section *ngIf="result()">
+      <h3>Tax Breakdown</h3>
+      <table mat-table [dataSource]="result()!.breakdown" class="mat-elevation-z1 full">
+
+        <ng-container matColumnDef="band">
+          <th mat-header-cell *matHeaderCellDef> Band </th>
+          <td mat-cell *matCellDef="let row"> {{ row.bandName }} </td>
+        </ng-container>
+
+        <ng-container matColumnDef="range">
+          <th mat-header-cell *matHeaderCellDef> Range </th>
+          <td mat-cell *matCellDef="let row">
+            {{ formatRange(row.bandLower, row.bandUpper) }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="rate">
+          <th mat-header-cell *matHeaderCellDef> Rate </th>
+          <td mat-cell *matCellDef="let row"> {{ row.ratePercent }}% </td>
+        </ng-container>
+
+        <ng-container matColumnDef="portion">
+          <th mat-header-cell *matHeaderCellDef> Portion Taxed </th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.bandPortion | currency:'GBP':'symbol':'1.2-2' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="tax">
+          <th mat-header-cell *matHeaderCellDef> Tax </th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.bandTax | currency:'GBP':'symbol':'1.2-2' }}
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row        *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="total-row">
+          <td colspan="4" class="total-label">Total annual tax</td>
+          <td class="total-value">{{ result()!.annualTax | currency:'GBP':'symbol':'1.2-2' }}</td>
+        </tr>
+      </table>
+    </section>
+  </div>
